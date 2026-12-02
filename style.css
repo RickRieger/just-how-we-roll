@@ -44,3 +44,22 @@
     color: #fff;
     transform: translateY(-7px);
 }
+
+
+/* ----- Added in 2026 ----- */
+
+/* The number pictures are 384 x 640, so a 100 x 100 box squashed them.
+   contain fits the whole picture in the box without stretching it. */
+.roll {
+    object-fit: contain;
+    cursor: pointer;
+}
+
+/* The dice can now be reached with the Tab key; show which one has focus.
+   The rule above removes the reset button's focus outline, so give it
+   one back for keyboard users (focus-visible skips mouse clicks). */
+.roll:focus-visible,
+#reset-button:focus-visible {
+    outline: 3px solid #1a4fd6;
+    outline-offset: 4px;
+}

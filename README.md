@@ -1,5 +1,114 @@
 # Just How We Roll
 
+### 🔗 Live site: **[rickrieger.github.io/just-how-we-roll](https://rickrieger.github.io/just-how-we-roll/)**
+
+A **dice roller with running statistics**, from the **Code Immersives** bootcamp in New York City (**March 2021**). It was forked from the instructor's repo. Click a die (or Tab to it and press Enter) to roll it. Each section keeps every roll and shows the **mean, median and mode** so far. There's a six-sided die, a pair of six-sided dice (tracked by their total), a 12-sided die and a 20-sided die. The instructor's original instructions are kept unchanged under [Original assignment](#original-assignment-from-the-instructor) below.
+
+## What it practices
+
+This exercise pulls together everything from the earlier DOM exercises, plus arrays and some statistics.
+
+**Building file names from data.** The die pictures are named after the numbers they show, so a template literal picks the right one, with no `if` chain or lookup table:
+
+```js
+const roll = getRandomNumber(20);                                     // 1 to 20
+showDie(d20Image, `./images/numbers/${roll}.png`, `20-sided die showing ${roll}`);
+```
+
+**One helper for four sections.** Every section's ids follow the same pattern (`d6-rolls-mean`, `d12-rolls-mean`, …), so one function can fill in any section:
+
+```js
+function showStats(prefix, rolls) {
+  document.querySelector(`#${prefix}-rolls-mean`).innerText = mean(rolls);
+  document.querySelector(`#${prefix}-rolls-median`).innerText = median(rolls);
+  document.querySelector(`#${prefix}-rolls-mode`).innerText = mode(rolls);
+}
+```
+
+**The three averages:**
+
+| | What it is | How it's computed |
+| --- | --- | --- |
+| **Mean** | the ordinary average | add every roll, divide by how many there are |
+| **Median** | the middle roll | sort the rolls (with the instructor's `sortByNumber` helper) and take the middle one, or the average of the two middle ones when there's an even number |
+| **Mode** | the most common roll | count each value in an object (`counts[roll]++`), then list every value with the highest count |
+
+The mode is why the instructor called it "really hard": there's no built-in for it, and counting with an object, `counts[6]` for the number of sixes, is a new trick at this point.
+
+**Emptying a `const` array.** The roll arrays are `const`, so `sixes = []` isn't allowed. `reset()` uses `sixes.length = 0` instead, which empties the same array in place.
+
+## Run it
+
+It's a static page, so there's nothing to install: open `index.html` in a browser. It's published with **GitHub Pages** from the `master` branch.
+
+## Cleanup log
+
+### 2026-12-02
+
+My one commit, "done", worked: all four dice rolled, their pictures changed, the stats updated, and reset cleared everything. I also did the first stretch goal, the mode; I didn't try the second, rolling animation. The changes here are one wrong answer, some tidying, and making the page usable with a keyboard.
+
+**1. A tie for the mode showed only one value**
+
+*Why:* when several values had been rolled the same, highest number of times, `mode()` kept overwriting its answer and returned the last one, which was always the largest. After rolling a 2 and then a 5, it said the mode was **5**. Both are modes, so a tie now lists them all.
+
+Before:
+
+```js
+for (let k in frequency) {
+  if (frequency[k] == maxFreq) {
+    modes = k;            // each tie replaces the one before
+  }
+}
+```
+
+After:
+
+```js
+for (const value in counts) {
+  if (counts[value] === highestCount) {
+    modes.push(value);    // keep every tie
+  }
+}
+return modes.join(', ');  // "2, 5"
+```
+
+**2. Tidied `main.js`**
+
+*Why:* each of the four roll functions repeated the same three `querySelector` lines to show its stats. One `showStats(prefix, rolls)` helper replaces them. I made three more changes:
+
+- **`median` uses the `sortByNumber` helper.** The instructor left it behind for exactly this job ("Use them!"), but my median sorted with its own copy of the same code.
+- **`mode` loops with `for...of`.** It had used `for...in` over an array, which walks the array's indexes as strings, not its values.
+- **Clearer names, and code in the matching sections.** `rollDiceA` and `imgA` became `rollD6` and `d6Image`, and so on. Each function moved into the instructor's matching comment box (event listeners, reset, click handlers, math).
+
+To check nothing else changed, I ran the old and new code with the same **seeded** random numbers: 300 clicks across all the dice, plus a reset. Every picture and every number matched at every step.
+
+**3. The dice work with a keyboard, and say what they show**
+
+*Why:* the dice are pictures with click listeners, not buttons. So a keyboard couldn't reach them, and a screen reader had nothing to describe. Each die is now:
+
+- reachable with **Tab** and rolled with **Enter** or **Space**, like a real button
+- announced as a button, with **alt text** saying what it shows, such as "12-sided die showing 8"
+
+The instructor's CSS removed the reset button's focus outline. Keyboard users get one back through `:focus-visible`, which doesn't show for mouse clicks. I tested it with real Tab and Enter key presses.
+
+**4. The number pictures were squashed**
+
+*Why:* the d12 and d20 pictures are 384 × 640 (taller than wide), but CSS forced them into 100 × 100 squares, so every number looked fat. `object-fit: contain` fits the whole picture in the box at its real shape. This and the focus outline are a separate block at the end of `style.css`, labeled as 2026.
+
+**5. A 4.9 MB picture**
+
+*Why:* the d20 start picture was a 2403 × 2429 camera photo shown at 100 pixels, by far the biggest thing on the page. At 300 pixels wide it's **13 KB** and still sharp. I also removed the `.vscode` folder, which only held my editor's settings.
+
+**6. Updated the live site and added this README**
+
+*Why:* the page was already on GitHub Pages, so the live site now shows these changes. I checked at 375px wide (no sideways scroll) and on desktop.
+
+---
+
+## Original assignment (from the instructor)
+
+### Just How We Roll
+
 ### Introduction
 
 Today you'll be making an app that combines all the fun of rolling dice with all the fun of tracking the average rolls so far. These are equal funs.
