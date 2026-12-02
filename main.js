@@ -151,11 +151,14 @@ function mode(array) {
       maxFreq = frequency[array[i]]; // update max.
     }
   }
+  // Every value rolled the most times is a mode, so a tie lists them all
+  const tied = [];
   for (let k in frequency) {
     if (frequency[k] == maxFreq) {
-      modes = k;
+      tied.push(k);
     }
   }
+  modes = tied.join(', ');
   return modes;
 }
 
