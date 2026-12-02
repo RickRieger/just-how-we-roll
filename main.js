@@ -52,6 +52,27 @@ function showStats(prefix, rolls) {
 }
 
 
+// Change a die picture, with alt text saying what it shows (added in 2026)
+function showDie(image, src, alt) {
+  image.src = src;
+  image.alt = alt;
+}
+
+// The dice are pictures, not buttons, so a keyboard couldn't reach or
+// press them. These make each one focusable with Tab and rollable with
+// Enter or Space, like a real button (added in 2026).
+function makeKeyboardButton(image) {
+  image.tabIndex = 0;
+  image.setAttribute('role', 'button');
+  image.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      image.click();
+    }
+  });
+}
+
+
 /*******************
 * EVENT LISTENERS *
 *******************/
@@ -62,6 +83,8 @@ doubleD6Image2.addEventListener('click', rollDoubleD6);
 d12Image.addEventListener('click', rollD12);
 d20Image.addEventListener('click', rollD20);
 resetButton.addEventListener('click', reset);
+
+[d6Image, doubleD6Image1, doubleD6Image2, d12Image, d20Image].forEach(makeKeyboardButton);
 
 
 /******************
@@ -76,11 +99,11 @@ function reset() {
   twelves.length = 0;
   twenties.length = 0;
 
-  d6Image.src = './images/start/d6.png';
-  doubleD6Image1.src = './images/start/d6.png';
-  doubleD6Image2.src = './images/start/d6.png';
-  d12Image.src = './images/start/d12.jpeg';
-  d20Image.src = './images/start/d20.jpg';
+  showDie(d6Image, './images/start/d6.png', 'Six-sided die, not rolled yet');
+  showDie(doubleD6Image1, './images/start/d6.png', 'First six-sided die, not rolled yet');
+  showDie(doubleD6Image2, './images/start/d6.png', 'Second six-sided die, not rolled yet');
+  showDie(d12Image, './images/start/d12.jpeg', '12-sided die, not rolled yet');
+  showDie(d20Image, './images/start/d20.jpg', '20-sided die, not rolled yet');
 
   for (const box of statBoxes) {
     box.innerText = 'NA';
@@ -100,7 +123,7 @@ reset();
 
 function rollD6() {
   const roll = getRandomNumber(6);
-  d6Image.src = `./images/d6/${roll}.png`;
+  showDie(d6Image, `./images/d6/${roll}.png`, `Six-sided die showing ${roll}`);
   sixes.push(roll);
   showStats('d6', sixes);
 }
@@ -109,22 +132,22 @@ function rollD6() {
 function rollDoubleD6() {
   const roll1 = getRandomNumber(6);
   const roll2 = getRandomNumber(6);
-  doubleD6Image1.src = `./images/d6/${roll1}.png`;
-  doubleD6Image2.src = `./images/d6/${roll2}.png`;
+  showDie(doubleD6Image1, `./images/d6/${roll1}.png`, `First six-sided die showing ${roll1}`);
+  showDie(doubleD6Image2, `./images/d6/${roll2}.png`, `Second six-sided die showing ${roll2}`);
   doubleSixes.push(roll1 + roll2);
   showStats('double-d6', doubleSixes);
 }
 
 function rollD12() {
   const roll = getRandomNumber(12);
-  d12Image.src = `./images/numbers/${roll}.png`;
+  showDie(d12Image, `./images/numbers/${roll}.png`, `12-sided die showing ${roll}`);
   twelves.push(roll);
   showStats('d12', twelves);
 }
 
 function rollD20() {
   const roll = getRandomNumber(20);
-  d20Image.src = `./images/numbers/${roll}.png`;
+  showDie(d20Image, `./images/numbers/${roll}.png`, `20-sided die showing ${roll}`);
   twenties.push(roll);
   showStats('d20', twenties);
 }
